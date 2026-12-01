@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Order Placed - Daily Basket</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+<style>
+.db-home-btn{position:fixed;right:22px;bottom:22px;z-index:9999;background:#1f7a4d;color:#fff!important;text-decoration:none;padding:11px 17px;border-radius:10px;font-weight:700;font-family:Arial,sans-serif;box-shadow:0 5px 16px rgba(0,0,0,.18);transition:.2s}.db-home-btn:hover{transform:translateY(-2px);background:#17613d}.db-home-btn:active{transform:scale(.98)}@media(max-width:600px){.db-home-btn{right:12px;bottom:12px;padding:9px 13px;font-size:14px}}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>🛒 Daily Basket</h1>
+    <p>Order Confirmation</p>
+</header>
+
+<main>
+
+    {% if order %}
+
+        <div class="product-card">
+
+            <h2>🎉 Order Placed Successfully!</h2>
+
+            <br>
+
+            <p>
+                Order ID:
+                <strong>#{{ order.order_id }}</strong>
+            </p>
+
+            <p>
+                Total Amount:
+                <strong>₹{{ order.total_amount }}</strong>
+            </p>
+
+            <p>
+                Status:
+                <strong>{{ order.status }}</strong>
+            </p>
+
+            <br>
+
+            <p>
+                Thank you for shopping with Daily Basket.
+            </p>
+
+        </div>
+
+        <br>
+
+        <a href="/">
+            <button>Continue Shopping</button>
+        </a>
+
+    {% else %}
+
+        <h3>Order not found.</h3>
+
+        <br>
+
+        <a href="/">
+            <button>Go to Home</button>
+        </a>
+
+    {% endif %}
+
+</main>
+
+
+<a href="{{ url_for('home') }}" class="db-home-btn">🏠 Home</a>
+</body>
+
+</html>

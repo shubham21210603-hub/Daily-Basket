@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Daily Basket | Smart Grocery</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+          
+<style>
+.db-home-btn{position:fixed;right:22px;bottom:22px;z-index:9999;background:#1f7a4d;color:#fff!important;text-decoration:none;padding:11px 17px;border-radius:10px;font-weight:700;font-family:Arial,sans-serif;box-shadow:0 5px 16px rgba(0,0,0,.18);transition:.2s}.db-home-btn:hover{transform:translateY(-2px);background:#17613d}.db-home-btn:active{transform:scale(.98)}@media(max-width:600px){.db-home-btn{right:12px;bottom:12px;padding:9px 13px;font-size:14px}}
+</style>
+</head>
+
+<body>
+
+    <!-- HEADER -->
+    <header class="main-header">
+
+        <div class="header-content">
+
+            <div>
+                <h1>🛒 Daily Basket</h1>
+                <p>Smart Shopping. Simple Living.</p>
+            </div>
+
+           <div class="header-actions">
+
+    <a href="/">Home</a>
+
+    <a href="/cart">
+        🛒 Cart
+    </a>
+
+    <a href="{{ url_for('wishlist') }}">
+        ❤️ Wishlist
+        {% if wishlist_count > 0 %}
+            ({{ wishlist_count }})
+        {% endif %}
+    </a>
+    <a href="{{ url_for('my_orders') }}">
+        📦 My Orders
+    </a>
+
+    <a href="{{ url_for('customer_dashboard') }}">
+        👤 Dashboard
+    </a>
+
+    <a href="{{ url_for('logout') }}">
+        🚪 Logout
+    </a>
+</div>
+
+        </div>
+
+    </header>
+
+
+    <!-- MAIN CONTENT -->
+    <main>
+
+        <!-- HERO SECTION -->
+        <section class="hero">
+
+            <div>
+                <h2>Welcome to Daily Basket 👋</h2>
+
+                <p>
+                    Your smart grocery platform for easy,
+                    affordable and organized shopping.
+                </p>
+
+                <div class="smart-features">
+
+                    <span>💰 Smart Budget</span>
+                    <span>🔄 Recurring Grocery</span>
+                    <span>📦 Smart Inventory</span>
+                    <span>⏰ Expiry Alerts</span>
+
+                </div>
+            </div>
+
+        </section>
+
+
+        <!-- PRODUCTS -->
+        <section class="products-section">
+            <!-- MONTHLY BUDGET -->
+{% if monthly_budget > 0 %}
+
+<section class="budget-section">
+
+    <div class="budget-header">
+        <div>
+            <h2>💰 Monthly Grocery Budget</h2>
+            <p>Your spending overview for this month</p>
+        </div>
+
+        <div class="budget-amount">
+            ₹{{ monthly_budget }}
+        </div>
+    </div>
+
+    <div class="budget-details">
+
+        <div>
+            <span>Spent</span>
+            <strong>₹{{ monthly_spent }}</strong>
+        </div>
+
+        <div>
+            <span>Remaining</span>
+            <strong>
+                ₹{{ remaining_budget if remaining_budget >= 0 else 0 }}
+            </strong>
+        </div>
+
+        <div>
+            <span>Used</span>
+            <strong>{{ "%.0f"|format(budget_percentage) }}%</strong>
+        </div>
+
+    </div>
+
+    <div class="budget-bar">
+
+        <div class="budget-progress"
+             style="width: {{ [budget_percentage, 100]|min }}%;">
+        </div>
+
+    </div>
+
+    {% if budget_percentage >= 80 and budget_percentage < 100 %}
+
+        <p class="budget-warning">
+            ⚠️ You have used more than 80% of your monthly budget.
+        </p>
+
+    {% elif budget_percentage >= 100 %}
+
+        <p class="budget-danger">
+            ⚠️ Your monthly grocery budget has been exceeded.
+        </p>
+
+    {% else %}
+
+        <p class="budget-good">
+            ✅ Your grocery spending is within your monthly budget.
+        </p>
+
+    {% endif %}
+
+</section>
+
+{% endif %}
+<!-- RECURRING GROCERIES -->
+{% if recurring_products %}
+<section class="recurring-section">
+    <div class="section-heading">
+        <div>
+            <h2>🔄 Your Recurring Groceries</h2>
+            <p>Products you regularly purchase</p>
+        </div>
+    </div>
+
+    <div class="products">
+        {% for product in recurring_products %}
+        <div class="product-card">
+            <div class="product-icon">🔄</div>
+
+            <h3>{{ product.product_name }}</h3>
+
+            <p class="brand">{{ product.brand }}</p>
+
+            <p>
+                Quantity: <strong>{{ product.quantity }}</strong>
+            </p>
+
+            <p>
+                Frequency: <strong>{{ product.frequency }}</strong>
+            </p>
+
+            <p>
+                Next Purchase:
+                <strong>{{ product.next_purchase_date }}</strong>
+            </p>
+
+            <div class="price-section">
+                <strong>₹{{ product.price }}</strong>
+            </div>
+
+            <a href="{{ url_for('add_to_cart', product_id=product.product_id) }}"
+               class="add-cart-link">
+                <button class="add-cart-button">
+                    🛒 Buy Again
+                </button>
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+<!-- INVENTORY ALERTS -->
+{% if inventory_alerts %}
+<section class="inventory-section">
+    <div class="section-heading">
+        <div>
+            <h2>📦 Smart Inventory Alerts</h2>
+            <p>Stock and expiry information for your products</p>
+        </div>
+    </div>
+
+    <div class="products">
+        {% for item in inventory_alerts %}
+        <div class="product-card">
+
+            <div class="product-icon">📦</div>
+
+            <h3>{{ item.product_name }}</h3>
+
+            <p>
+                Current Stock:
+                <strong>{{ item.quantity }}</strong>
+            </p>
+
+            <p>
+                Minimum Stock:
+                <strong>{{ item.minimum_stock }}</strong>
+            </p>
+
+            {% if item.quantity <= item.minimum_stock %}
+                <p style="color: #d32f2f; font-weight: bold;">
+                    ⚠️ Low Stock
+                </p>
+            {% else %}
+                <p style="color: #1f7a4d; font-weight: bold;">
+                    ✅ Stock Available
+                </p>
+            {% endif %}
+
+            <p>
+                Expiry Date:
+                <strong>{{ item.expiry_date }}</strong>
+            </p>
+{% if item.expiry_date %}
+   {% if item.days_to_expiry is not none %}
+
+    {% if item.days_to_expiry < 0 %}
+        <p style="color: #d32f2f; font-weight: bold;">
+            🚨 Expired
+        </p>
+
+    {% elif item.days_to_expiry <= 7 %}
+        <p style="color: #d32f2f; font-weight: bold;">
+            🚨 Expires in {{ item.days_to_expiry }} days
+        </p>
+
+    {% else %}
+        <p style="color: #1f7a4d; font-weight: bold;">
+            ✅ Expires in {{ item.days_to_expiry }} days
+        </p>
+    {% endif %}
+
+{% endif %}
+{% endif %}
+        </div>
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+            <!-- SMART RECOMMENDATIONS -->
+{% if usual_products %}
+
+<section class="usual-section">
+
+    <div class="section-heading">
+
+        <div>
+            <h2>🧠 Your Usual Groceries</h2>
+            <p>Based on your previous purchases</p>
+        </div>
+
+    </div>
+
+    <div class="products">
+
+        {% for product in usual_products %}
+
+        <div class="product-card">
+
+            <div class="product-icon">
+                🔄
+            </div>
+
+            <h3>{{ product.product_name }}</h3>
+
+            <p class="brand">
+                {{ product.brand }}
+            </p>
+
+            <p>
+                You purchased:
+                <strong>{{ product.total_purchased }}</strong> units
+            </p>
+
+            <div class="price-section">
+
+                <strong>
+                    ₹{{ product.price }}
+                </strong>
+
+            </div>
+
+            <a href="{{ url_for('add_to_cart', product_id=product.product_id) }}"
+               class="add-cart-link">
+
+                <button class="add-cart-button">
+                    🛒 Add Again
+                </button>
+
+            </a>
+
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+</section>
+
+{% endif %}
+
+            <div class="section-heading">
+
+                <div>
+                    <h2>Available Products</h2>
+                    <p>Choose what you need for your daily grocery.</p>
+                </div>
+
+                <a class="cart-link" href="/cart">
+                    🛒 View Cart
+                </a>
+
+            </div>
+
+
+            <div class="products">
+
+                {% for product in products %}
+
+                <div class="product-card">
+
+                    <div class="product-image">
+                        <img src="{{ url_for('static', filename='images/grocery.jpg') }}"
+                          alt="{{ product.product_name }}">
+                    
+                    </div>
+
+                    <h3>{{ product.product_name }}</h3>
+
+                    <p class="brand">
+                        {{ product.brand }}
+                    </p>
+
+                    <p class="description">
+                        {{ product.description }}
+                    </p>
+
+                    <p class="unit">
+                        📦 {{ product.unit }}
+                    </p>
+
+
+                    <div class="price-section">
+
+                        <strong>
+                            ₹{{ product.price }}
+                        </strong>
+
+                        {% if product.discount_percent > 0 %}
+
+                            <span class="discount">
+                                {{ product.discount_percent }}% OFF
+                            </span>
+
+                        {% endif %}
+
+                    </div>
+
+
+                    <a href="{{ url_for('add_to_cart', product_id=product.product_id) }}"
+                       class="add-cart-link">
+
+                        <button class="add-cart-button">
+                            🛒 Add to Cart
+                        </button>
+
+                    </a>
+                    <a href="{{ url_for('add_wishlist', product_id=product.product_id) }}"
+   class="add-cart-link">
+    <button class="add-cart-button">
+        ❤️ Add to Wishlist
+    </button>
+</a>
+
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+        </section>
+
+    </main>
+
+
+    <!-- FOOTER -->
+    <footer>
+
+        <p>
+            © 2026 Daily Basket | Smart Grocery Platform
+        </p>
+
+    </footer>
+
+
+<a href="{{ url_for('home') }}" class="db-home-btn">🏠 Home</a>
+</body>
+
+</html>

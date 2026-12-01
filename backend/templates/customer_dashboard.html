@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Customer Dashboard - Daily Basket</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f5f7fa;
+        }
+
+        /* =========================
+           NAVBAR
+        ========================= */
+
+        .navbar {
+            background: #198754;
+            color: white;
+            padding: 18px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .navbar h2 {
+            margin: 0;
+        }
+
+        .navbar a {
+            color: white;
+            text-decoration: none;
+            margin-left: 20px;
+            font-weight: bold;
+        }
+
+        /* =========================
+           CONTAINER
+        ========================= */
+
+        .container {
+            max-width: 1200px;
+            margin: 30px auto;
+            padding: 0 20px;
+        }
+
+        /* =========================
+           WELCOME
+        ========================= */
+
+        .welcome {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+        }
+
+        .welcome h1 {
+            margin-top: 0;
+        }
+
+        /* =========================
+           MAIN CARDS
+        ========================= */
+
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+        }
+
+        .card h3 {
+            color: #666;
+            margin-top: 0;
+        }
+
+        .value {
+            font-size: 28px;
+            font-weight: bold;
+            color: #198754;
+        }
+
+        /* =========================
+           MENU
+        ========================= */
+
+        .menu {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .menu a {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            text-decoration: none;
+            color: #222;
+            font-weight: bold;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+        }
+
+        .menu a:hover {
+            background: #e9f7ef;
+        }
+
+        /* =========================
+           GENERAL SECTION
+        ========================= */
+
+        .section {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+            margin-bottom: 30px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 12px;
+            border-bottom: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background: #f1f3f5;
+        }
+
+        .status {
+            font-weight: bold;
+        }
+
+        /* =========================
+           SPENDING ANALYTICS
+        ========================= */
+
+        .analytics-section {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 30px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        .analytics-section > h2 {
+            margin-top: 0;
+        }
+
+        .analytics-cards {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .analytics-card {
+            background: #f4f8f6;
+            padding: 20px;
+            border-radius: 12px;
+            border-left: 5px solid #198754;
+        }
+
+        .analytics-card h4 {
+            margin: 0 0 8px;
+            color: #555;
+        }
+
+        .analytics-card .analytics-value {
+            font-size: 25px;
+            font-weight: bold;
+            color: #198754;
+        }
+
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-top: 25px;
+        }
+
+        .analytics-box {
+            background: #fafafa;
+            padding: 20px;
+            border-radius: 12px;
+        }
+
+        .analytics-box h3 {
+            margin-top: 0;
+        }
+
+        .analytics-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .analytics-table th,
+        .analytics-table td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .analytics-table th {
+            background: #eaf5ef;
+        }
+
+        .spending-amount {
+            color: #198754;
+            font-weight: bold;
+        }
+
+        /* =========================
+           RESPONSIVE
+        ========================= */
+
+        @media (max-width: 800px) {
+
+            .cards {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .menu {
+                grid-template-columns: 1fr;
+            }
+
+            .analytics-cards {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .analytics-grid {
+                grid-template-columns: 1fr;
+            }
+
+        }
+
+        @media (max-width: 500px) {
+
+            .cards {
+                grid-template-columns: 1fr;
+            }
+
+            .analytics-cards {
+                grid-template-columns: 1fr;
+            }
+
+            .navbar {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+        }
+
+    </style>
+
+
+<style>
+.db-home-btn{position:fixed;right:22px;bottom:22px;z-index:9999;background:#1f7a4d;color:#fff!important;text-decoration:none;padding:11px 17px;border-radius:10px;font-weight:700;font-family:Arial,sans-serif;box-shadow:0 5px 16px rgba(0,0,0,.18);transition:.2s}.db-home-btn:hover{transform:translateY(-2px);background:#17613d}.db-home-btn:active{transform:scale(.98)}@media(max-width:600px){.db-home-btn{right:12px;bottom:12px;padding:9px 13px;font-size:14px}}
+</style>
+</head>
+
+
+<body>
+
+
+<!-- =========================
+     NAVBAR
+========================= -->
+
+<div class="navbar">
+
+    <h2>🛒 Daily Basket</h2>
+
+    <div>
+
+        <a href="{{ url_for('home') }}">
+            Home
+        </a>
+
+        <a href="{{ url_for('logout') }}">
+            Logout
+        </a>
+
+    </div>
+
+</div>
+
+
+<div class="container">
+
+
+    <!-- =========================
+         WELCOME
+    ========================= -->
+
+    <div class="welcome">
+
+        <h1>
+            Welcome, {{ session["full_name"] }} 👋
+        </h1>
+
+        <p>
+            Manage your grocery shopping, orders and spending
+            from one place.
+        </p>
+
+    </div>
+
+
+    <!-- =========================
+         BASIC DASHBOARD CARDS
+    ========================= -->
+
+    <div class="cards">
+
+        <div class="card">
+
+            <h3>📦 Total Orders</h3>
+
+            <div class="value">
+                {{ total_orders }}
+            </div>
+
+        </div>
+
+
+        <div class="card">
+
+            <h3>💰 Total Spent</h3>
+
+            <div class="value">
+                ₹{{ total_spent }}
+            </div>
+
+        </div>
+
+
+        <div class="card">
+
+            <h3>🛒 Cart Items</h3>
+
+            <div class="value">
+                {{ cart_items }}
+            </div>
+
+        </div>
+
+
+        <div class="card">
+
+            <h3>❤️ Wishlist</h3>
+
+            <div class="value">
+                {{ wishlist_count }}
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =========================
+         MENU
+    ========================= -->
+
+    <div class="menu">
+
+        <a href="{{ url_for('home') }}">
+            🛍️ Continue Shopping
+        </a>
+
+        <a href="{{ url_for('cart') }}">
+            🛒 My Cart
+        </a>
+
+        <a href="{{ url_for('my_orders') }}">
+            📦 My Orders
+        </a>
+
+        <a href="{{ url_for('wishlist') }}">
+            ❤️ Wishlist
+        </a>
+
+        <a href="{{ url_for('budget') }}">
+            💰 Monthly Budget
+        </a>
+
+        <a href="{{ url_for('recurring') }}">
+            🔄 Recurring Purchases
+        </a>
+
+        <a href="{{ url_for('family') }}">
+            👨‍👩‍👧‍👦 Family Shopping
+        </a>
+
+    </div>
+
+
+    <!-- =========================
+         SPENDING ANALYTICS
+    ========================= -->
+
+    <div class="analytics-section">
+
+        <h2>
+            📊 My Spending Analytics
+        </h2>
+
+        <p>
+            Understand your grocery shopping and spending patterns.
+        </p>
+
+
+        <!-- ANALYTICS CARDS -->
+
+        <div class="analytics-cards">
+
+
+            <div class="analytics-card">
+
+                <h4>
+                    💰 Total Spent
+                </h4>
+
+                <div class="analytics-value">
+                    ₹{{ "%.2f"|format(total_spent|float) }}
+                </div>
+
+            </div>
+
+
+            <div class="analytics-card">
+
+                <h4>
+                    📅 This Month
+                </h4>
+
+                <div class="analytics-value">
+                    ₹{{ "%.2f"|format(monthly_spending|float) }}
+                </div>
+
+            </div>
+
+
+            <div class="analytics-card">
+
+                <h4>
+                    🛒 Total Orders
+                </h4>
+
+                <div class="analytics-value">
+                    {{ total_orders }}
+                </div>
+
+            </div>
+
+
+            <div class="analytics-card">
+
+                <h4>
+                    💳 Average Order
+                </h4>
+
+                <div class="analytics-value">
+                    ₹{{ "%.2f"|format(average_order_value|float) }}
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- ANALYTICS TABLES -->
+
+        <div class="analytics-grid">
+
+
+            <!-- MOST PURCHASED PRODUCTS -->
+
+            <div class="analytics-box">
+
+                <h3>
+                    🏆 Most Purchased Products
+                </h3>
+
+                {% if top_products %}
+
+                <table class="analytics-table">
+
+                    <tr>
+
+                        <th>
+                            Product
+                        </th>
+
+                        <th>
+                            Qty
+                        </th>
+
+                        <th>
+                            Spent
+                        </th>
+
+                    </tr>
+
+
+                    {% for product in top_products %}
+
+                    <tr>
+
+                        <td>
+                            {{ product.product_name }}
+                        </td>
+
+                        <td>
+                            {{ product.total_quantity }}
+                        </td>
+
+                        <td class="spending-amount">
+                            ₹{{ "%.2f"|format(product.total_spent|float) }}
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </table>
+
+                {% else %}
+
+                <p>
+                    No purchase data available yet.
+                </p>
+
+                {% endif %}
+
+            </div>
+
+
+            <!-- MONTHLY SPENDING -->
+
+            <div class="analytics-box">
+
+                <h3>
+                    📈 Monthly Spending
+                </h3>
+
+                {% if monthly_history %}
+
+                <table class="analytics-table">
+
+                    <tr>
+
+                        <th>
+                            Month
+                        </th>
+
+                        <th>
+                            Orders
+                        </th>
+
+                        <th>
+                            Spent
+                        </th>
+
+                    </tr>
+
+
+                    {% for month in monthly_history %}
+
+                    <tr>
+
+                        <td>
+                            {{ month.month }}
+                        </td>
+
+                        <td>
+                            {{ month.order_count }}
+                        </td>
+
+                        <td class="spending-amount">
+                            ₹{{ "%.2f"|format(month.spending|float) }}
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </table>
+
+                {% else %}
+
+                <p>
+                    No monthly spending data available.
+                </p>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <!-- =========================
+         RECENT ORDERS
+    ========================= -->
+
+    <div class="section">
+
+        <h2>
+            📦 Recent Orders
+        </h2>
+
+        {% if recent_orders %}
+
+        <table>
+
+            <tr>
+
+                <th>
+                    Order ID
+                </th>
+
+                <th>
+                    Amount
+                </th>
+
+                <th>
+                    Status
+                </th>
+
+                <th>
+                    Date
+                </th>
+
+            </tr>
+
+
+            {% for order in recent_orders %}
+
+            <tr>
+
+                <td>
+                    #{{ order.order_id }}
+                </td>
+
+                <td>
+                    ₹{{ order.total_amount }}
+                </td>
+
+                <td class="status">
+                    {{ order.order_status }}
+                </td>
+
+                <td>
+                    {{ order.order_date }}
+                </td>
+
+            </tr>
+
+            {% endfor %}
+
+        </table>
+
+        {% else %}
+
+        <p>
+            No orders yet.
+        </p>
+
+        {% endif %}
+
+    </div>
+
+
+</div>
+
+
+<a href="{{ url_for('home') }}" class="db-home-btn">🏠 Home</a>
+</body>
+
+</html>

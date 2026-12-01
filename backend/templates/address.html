@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Daily Basket - Delivery Address</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f5f5f5;
+            margin: 0;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: auto;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            margin-bottom: 5px;
+        }
+
+        h2 {
+            margin-top: 30px;
+        }
+
+        label {
+            display: block;
+            margin-top: 15px;
+            margin-bottom: 6px;
+            font-weight: bold;
+        }
+
+        input,
+        select,
+        textarea {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            box-sizing: border-box;
+            font-size: 15px;
+        }
+
+        select:disabled,
+        input:read-only {
+            background: #eeeeee;
+        }
+
+        textarea {
+            min-height: 90px;
+            resize: vertical;
+        }
+
+        button {
+            margin-top: 20px;
+            padding: 12px 22px;
+            border: none;
+            border-radius: 6px;
+            background: #198754;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #146c43;
+        }
+
+        .address-card {
+            border: 1px solid #ddd;
+            padding: 15px;
+            margin-top: 15px;
+            border-radius: 8px;
+        }
+
+        .message {
+            padding: 10px;
+            margin-bottom: 15px;
+            background: #e8f5e9;
+            border-radius: 6px;
+        }
+    </style>
+
+<style>
+.db-home-btn{position:fixed;right:22px;bottom:22px;z-index:9999;background:#1f7a4d;color:#fff!important;text-decoration:none;padding:11px 17px;border-radius:10px;font-weight:700;font-family:Arial,sans-serif;box-shadow:0 5px 16px rgba(0,0,0,.18);transition:.2s}.db-home-btn:hover{transform:translateY(-2px);background:#17613d}.db-home-btn:active{transform:scale(.98)}@media(max-width:600px){.db-home-btn{right:12px;bottom:12px;padding:9px 13px;font-size:14px}}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>Daily Basket</h1>
+
+    <h2>Select Delivery Address</h2>
+
+    {% with messages = get_flashed_messages() %}
+        {% if messages %}
+            {% for message in messages %}
+                <div class="message">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+
+    <h2>Add New Address</h2>
+
+    <form method="POST" action="{{ url_for('address') }}">
+
+        <!-- Address Type -->
+        <label for="address_type">Address Type</label>
+
+        <select id="address_type" name="address_type">
+            <option value="HOME">Home</option>
+            <option value="WORK">Work</option>
+            <option value="OTHER">Other</option>
+        </select>
+
+
+        <!-- State -->
+        <label for="state">State</label>
+
+        <select id="state" name="state_id" required>
+
+            <option value="">Select State</option>
+
+            {% for state in states %}
+                <option value="{{ state.state_id }}">
+                    {{ state.state_name }}
+                </option>
+            {% endfor %}
+
+        </select>
+
+
+        <!-- District -->
+        <label for="district">District</label>
+
+        <select id="district" name="district_id" disabled required>
+
+            <option value="">Select District</option>
+
+        </select>
+
+
+        <!-- Taluka -->
+        <label for="taluka">Taluka</label>
+
+        <select id="taluka" name="taluka_id" disabled required>
+
+            <option value="">Select Taluka</option>
+
+        </select>
+
+
+        <!-- Village -->
+        <label for="village">Village / City</label>
+
+        <select id="village" name="village_id" disabled required>
+
+            <option value="">Select Village / City</option>
+
+        </select>
+
+
+        <!-- Pincode -->
+        <label for="pincode">Pincode</label>
+
+        <input
+            type="text"
+            id="pincode"
+            name="pincode"
+            maxlength="6"
+            readonly
+            placeholder="Automatically selected"
+            required
+        >
+
+
+        <!-- Address -->
+        <label for="address_line">Address</label>
+
+        <textarea
+            id="address_line"
+            name="address_line"
+            placeholder="House No., Building, Street, Area"
+            required
+        ></textarea>
+
+
+        <button type="submit">
+            Save Address
+        </button>
+
+    </form>
+
+
+    <!-- Saved Addresses -->
+
+    <h2>Saved Addresses</h2>
+
+    {% if addresses %}
+
+        {% for address in addresses %}
+
+            <div class="address-card">
+
+                <strong>
+                    {{ address.address_type }}
+                </strong>
+
+                <p>
+                    {{ address.address_line }}
+                </p>
+
+                <p>
+                    {{ address.city }},
+                    {{ address.state }}
+                    - {{ address.pincode }}
+                </p>
+
+            </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <p>No saved address found.</p>
+
+    {% endif %}
+    {% if addresses %}
+
+    <a href="{{ url_for('payment') }}"
+       style="
+           display: inline-block;
+           margin-top: 20px;
+           padding: 12px 22px;
+           background: #198754;
+           color: white;
+           text-decoration: none;
+           border-radius: 6px;
+           font-size: 16px;
+           font-weight: bold;
+       ">
+        Proceed to Payment →
+    </a>
+
+{% endif %}
+
+</div>
+
+
+<script>
+
+const stateSelect = document.getElementById("state");
+const districtSelect = document.getElementById("district");
+const talukaSelect = document.getElementById("taluka");
+const villageSelect = document.getElementById("village");
+const pincodeInput = document.getElementById("pincode");
+
+
+/* STATE → DISTRICT */
+
+stateSelect.addEventListener("change", async function () {
+
+    const stateId = this.value;
+
+    districtSelect.innerHTML =
+        '<option value="">Select District</option>';
+
+    talukaSelect.innerHTML =
+        '<option value="">Select Taluka</option>';
+
+    villageSelect.innerHTML =
+        '<option value="">Select Village / City</option>';
+
+    pincodeInput.value = "";
+
+    districtSelect.disabled = true;
+    talukaSelect.disabled = true;
+    villageSelect.disabled = true;
+
+    if (!stateId) {
+        return;
+    }
+
+    try {
+
+        const response =
+            await fetch(`/api/districts/${stateId}`);
+
+        const districts =
+            await response.json();
+
+        districts.forEach(district => {
+
+            const option =
+                document.createElement("option");
+
+            option.value =
+                district.district_id;
+
+            option.textContent =
+                district.district_name;
+
+            districtSelect.appendChild(option);
+        });
+
+        districtSelect.disabled = false;
+
+    } catch (error) {
+
+        console.error("District error:", error);
+
+    }
+
+});
+
+
+/* DISTRICT → TALUKA */
+
+districtSelect.addEventListener("change", async function () {
+
+    const districtId = this.value;
+
+    talukaSelect.innerHTML =
+        '<option value="">Select Taluka</option>';
+
+    villageSelect.innerHTML =
+        '<option value="">Select Village / City</option>';
+
+    pincodeInput.value = "";
+
+    talukaSelect.disabled = true;
+    villageSelect.disabled = true;
+
+    if (!districtId) {
+        return;
+    }
+
+    try {
+
+        const response =
+            await fetch(`/api/talukas/${districtId}`);
+
+        const talukas =
+            await response.json();
+
+        talukas.forEach(taluka => {
+
+            const option =
+                document.createElement("option");
+
+            option.value =
+                taluka.taluka_id;
+
+            option.textContent =
+                taluka.taluka_name;
+
+            talukaSelect.appendChild(option);
+        });
+
+        talukaSelect.disabled = false;
+
+    } catch (error) {
+
+        console.error("Taluka error:", error);
+
+    }
+
+});
+
+
+/* TALUKA → VILLAGE */
+
+talukaSelect.addEventListener("change", async function () {
+
+    const talukaId = this.value;
+
+    villageSelect.innerHTML =
+        '<option value="">Select Village / City</option>';
+
+    pincodeInput.value = "";
+
+    villageSelect.disabled = true;
+
+    if (!talukaId) {
+        return;
+    }
+
+    try {
+
+        const response =
+            await fetch(`/api/villages/${talukaId}`);
+
+        const villages =
+            await response.json();
+
+        villages.forEach(village => {
+
+            const option =
+                document.createElement("option");
+
+            option.value =
+                village.village_id;
+
+            option.textContent =
+                village.village_name;
+
+            option.dataset.pincode =
+                village.pincode || "";
+
+            villageSelect.appendChild(option);
+        });
+
+        villageSelect.disabled = false;
+
+    } catch (error) {
+
+        console.error("Village error:", error);
+
+    }
+
+});
+
+
+/* VILLAGE → PINCODE */
+
+villageSelect.addEventListener("change", function () {
+
+    const selectedOption =
+        this.options[this.selectedIndex];
+
+    pincodeInput.value =
+        selectedOption.dataset.pincode || "";
+
+});
+
+</script>
+
+
+<a href="{{ url_for('home') }}" class="db-home-btn">🏠 Home</a>
+</body>
+</html>

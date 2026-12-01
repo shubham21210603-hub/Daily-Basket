@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Smart Suggestions - Daily Basket</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f5f7fa;
+        }
+
+        .navbar {
+            background: #198754;
+            color: white;
+            padding: 18px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .navbar h2 {
+            margin: 0;
+        }
+
+        .navbar a {
+            color: white;
+            text-decoration: none;
+            margin-left: 20px;
+            font-weight: bold;
+        }
+
+        .container {
+            max-width: 1100px;
+            margin: 35px auto;
+            padding: 0 20px;
+        }
+
+        .header {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+        }
+
+        .header h1 {
+            margin-top: 0;
+        }
+
+        .products {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+        }
+
+        .product {
+            background: white;
+            padding: 22px;
+            border-radius: 15px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+        }
+
+        .product h2 {
+            margin-top: 0;
+        }
+
+        .brand {
+            color: #666;
+        }
+
+        .price {
+            font-size: 22px;
+            font-weight: bold;
+            color: #198754;
+            margin: 15px 0;
+        }
+
+        .info {
+            margin: 8px 0;
+        }
+
+        .btn {
+            display: inline-block;
+            background: #198754;
+            color: white;
+            padding: 11px 16px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .btn:hover {
+            background: #146c43;
+        }
+
+        .empty {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+        }
+
+        @media (max-width: 800px) {
+
+            .products {
+                grid-template-columns: 1fr;
+            }
+
+            .navbar {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+        }
+
+    </style>
+
+
+<style>
+.db-home-btn{position:fixed;right:22px;bottom:22px;z-index:9999;background:#1f7a4d;color:#fff!important;text-decoration:none;padding:11px 17px;border-radius:10px;font-weight:700;font-family:Arial,sans-serif;box-shadow:0 5px 16px rgba(0,0,0,.18);transition:.2s}.db-home-btn:hover{transform:translateY(-2px);background:#17613d}.db-home-btn:active{transform:scale(.98)}@media(max-width:600px){.db-home-btn{right:12px;bottom:12px;padding:9px 13px;font-size:14px}}
+</style>
+</head>
+
+<body>
+
+<div class="navbar">
+
+    <h2>🛒 Daily Basket</h2>
+
+    <div>
+
+        <a href="{{ url_for('home') }}">Home</a>
+
+        <a href="{{ url_for('customer_dashboard') }}">
+            Dashboard
+        </a>
+
+        <a href="{{ url_for('cart') }}">
+            Cart
+        </a>
+
+        <a href="{{ url_for('logout') }}">
+            Logout
+        </a>
+
+    </div>
+
+</div>
+
+
+<div class="container">
+
+    <div class="header">
+
+        <h1>🧠 Smart Grocery Suggestions</h1>
+
+        <p>
+            Based on your previous purchases,
+            these products may be useful for your next grocery order.
+        </p>
+
+    </div>
+
+
+    {% if suggestions %}
+
+        <div class="products">
+
+            {% for product in suggestions %}
+
+                <div class="product">
+
+                    <h2>
+                        {{ product.product_name }}
+                    </h2>
+
+                    <p class="brand">
+                        {{ product.brand }}
+                    </p>
+
+                    <p>
+                        Unit: {{ product.unit }}
+                    </p>
+
+                    <div class="price">
+                        ₹{{ product.price }}
+                    </div>
+
+                    <div class="info">
+                        🛒 Purchased in
+                        <strong>
+                            {{ product.purchase_count }}
+                        </strong>
+                        orders
+                    </div>
+
+                    <div class="info">
+                        📦 Total quantity:
+                        <strong>
+                            {{ product.total_quantity }}
+                        </strong>
+                    </div>
+
+                    <br>
+
+                    <a
+                        href="{{ url_for('add_to_cart', product_id=product.product_id) }}"
+                        class="btn"
+                    >
+                        🛒 Add to Cart
+                    </a>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="empty">
+
+            <h2>📊 Not Enough Purchase History</h2>
+
+            <p>
+                Buy some products first.
+                After multiple purchases,
+                Daily Basket will generate smart suggestions.
+            </p>
+
+            <a
+                href="{{ url_for('home') }}"
+                class="btn"
+            >
+                Start Shopping
+            </a>
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+
+<a href="{{ url_for('home') }}" class="db-home-btn">🏠 Home</a>
+</body>
+
+</html>

@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Family Shopping - Daily Basket</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+
+        body {
+            background: #f5f7f6;
+        }
+
+        .family-container {
+            width: 90%;
+            max-width: 1200px;
+            margin: 40px auto;
+        }
+
+        .family-header {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+        }
+
+        .section {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+        }
+
+        .form-row {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        input,
+        select {
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 7px;
+            font-size: 15px;
+        }
+
+        button {
+            border: none;
+            padding: 12px 18px;
+            border-radius: 7px;
+            background: #198754;
+            color: white;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        button:hover {
+            opacity: 0.9;
+        }
+
+        .member {
+            padding: 12px;
+            background: #f1f8f4;
+            border-radius: 8px;
+            margin: 8px 0;
+        }
+
+        .shopping-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            margin: 10px 0;
+        }
+
+        .item-info h3 {
+            margin: 0 0 5px;
+        }
+
+        .item-actions {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .bought {
+            background: #198754;
+        }
+
+        .delete {
+            background: #dc3545;
+        }
+
+        .status {
+            font-size: 13px;
+            font-weight: bold;
+        }
+
+        .pending {
+            color: #d97706;
+        }
+
+        .done {
+            color: #198754;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 30px;
+            color: #666;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 15px;
+            text-decoration: none;
+            color: #198754;
+            font-weight: bold;
+        }
+
+    </style>
+
+
+<style>
+.db-home-btn{position:fixed;right:22px;bottom:22px;z-index:9999;background:#1f7a4d;color:#fff!important;text-decoration:none;padding:11px 17px;border-radius:10px;font-weight:700;font-family:Arial,sans-serif;box-shadow:0 5px 16px rgba(0,0,0,.18);transition:.2s}.db-home-btn:hover{transform:translateY(-2px);background:#17613d}.db-home-btn:active{transform:scale(.98)}@media(max-width:600px){.db-home-btn{right:12px;bottom:12px;padding:9px 13px;font-size:14px}}
+</style>
+</head>
+
+<body>
+
+<div class="family-container">
+
+    {% if not family %}
+
+        <div class="family-header">
+
+            <h1>👨‍👩‍👧‍👦 Create Your Family</h1>
+
+            <p>
+                Create a shared family grocery shopping list.
+            </p>
+
+            <form method="POST"
+                  action="{{ url_for('create_family') }}">
+
+                <div class="form-row">
+
+                    <input
+                        type="text"
+                        name="family_name"
+                        placeholder="Family Name"
+                        required
+                    >
+
+                    <button type="submit">
+                        Create Family
+                    </button>
+
+                </div>
+
+            </form>
+
+            <a class="back"
+               href="{{ url_for('home') }}">
+                ← Back to Shopping
+            </a>
+
+        </div>
+
+    {% else %}
+
+        <div class="family-header">
+
+            <h1>
+                👨‍👩‍👧‍👦 {{ family.family_name }}
+            </h1>
+
+            <p>
+                Shared Family Grocery Shopping List
+            </p>
+
+            <strong>
+                Your Role: {{ family.member_role }}
+            </strong>
+
+            <br>
+
+            <a class="back"
+               href="{{ url_for('home') }}">
+                ← Back to Shopping
+            </a>
+
+        </div>
+
+
+        <!-- ADD FAMILY MEMBER -->
+
+        {% if family.member_role == "OWNER" %}
+
+        <div class="section">
+
+            <h2>👤 Add Family Member</h2>
+
+            <form method="POST"
+                  action="{{ url_for('add_family_member') }}">
+
+                <div class="form-row">
+
+                    <input
+                        type="email"
+                        name="email"
+                        placeholder="Member's registered email"
+                        required
+                    >
+
+                    <button type="submit">
+                        Add Member
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+        {% endif %}
+
+
+        <!-- FAMILY MEMBERS -->
+
+        <div class="section">
+
+            <h2>👨‍👩‍👧 Family Members</h2>
+
+            {% for member in family_members %}
+
+                <div class="member">
+
+                    <strong>
+                        {{ member.full_name }}
+                    </strong>
+
+                    <br>
+
+                    {{ member.email }}
+
+                    <br>
+
+                    <small>
+                        Role: {{ member.member_role }}
+                    </small>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+
+
+        <!-- ADD PRODUCT -->
+
+        <div class="section">
+
+            <h2>🛒 Add Grocery to Shared List</h2>
+
+            <form method="POST"
+                  action="{{ url_for('add_family_item') }}">
+
+                <div class="form-row">
+
+                    <select name="product_id"
+                            required>
+
+                        <option value="">
+                            Select Product
+                        </option>
+
+                        {% for product in products %}
+
+                            <option value="{{ product.product_id }}">
+
+                                {{ product.product_name }}
+                                - ₹{{ product.price }}
+
+                            </option>
+
+                        {% endfor %}
+
+                    </select>
+
+                    <input
+                        type="number"
+                        name="quantity"
+                        value="1"
+                        min="1"
+                        required
+                    >
+
+                    <button type="submit">
+                        ➕ Add to Family List
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+
+        <!-- SHOPPING LIST -->
+
+        <div class="section">
+
+            <h2>📝 Shared Shopping List</h2>
+
+            {% if shopping_items %}
+
+                {% for item in shopping_items %}
+
+                    <div class="shopping-item">
+
+                        <div class="item-info">
+
+                            <h3>
+                                {{ item.product_name }}
+                            </h3>
+
+                            <div>
+                                {{ item.brand }}
+                            </div>
+
+                            <div>
+                                Quantity:
+                                <strong>
+                                    {{ item.quantity }}
+                                </strong>
+                            </div>
+
+                            <div>
+                                ₹{{ item.price }}
+                            </div>
+
+                            <div>
+                                Added by:
+                                {{ item.added_by_name }}
+                            </div>
+
+                            {% if item.status == "PENDING" %}
+
+                                <span class="status pending">
+                                    🟠 PENDING
+                                </span>
+
+                            {% else %}
+
+                                <span class="status done">
+                                    🟢 BOUGHT
+                                </span>
+
+                            {% endif %}
+
+                        </div>
+
+
+                        <div class="item-actions">
+
+                            {% if item.status == "PENDING" %}
+
+                                <a href="{{ url_for(
+                                   'family_item_bought',
+                                    list_item_id=item.list_item_id
+                                ) }}">
+
+                                    <button class="bought">
+                                        ✓ Bought
+                                    </button>
+
+                                </a>
+
+                            {% endif %}
+
+
+                            <a href="{{ url_for(
+                                 'family_item_delete',
+                                list_item_id=item.list_item_id
+                            ) }}">
+
+                                <button class="delete">
+                                    🗑 Delete
+                                </button>
+
+                            </a>
+
+                        </div>
+
+                    </div>
+
+                {% endfor %}
+
+            {% else %}
+
+                <div class="empty">
+
+                    <h3>
+                        No items in the family list
+                    </h3>
+
+                    <p>
+                        Add groceries that your family needs.
+                    </p>
+
+                </div>
+
+            {% endif %}
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+
+<a href="{{ url_for('home') }}" class="db-home-btn">🏠 Home</a>
+</body>
+
+</html>

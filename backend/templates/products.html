@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+
+<html lang="en"> <head> <meta charset="UTF-8"> <meta name="viewport" content="width=device-width, initial-scale=1.0"> <title>Products - Daily Basket</title>
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}">
+
+<style>
+    .products-container {
+        max-width: 1200px;
+        margin: 30px auto;
+        padding: 20px;
+    }
+
+    .top-bar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 25px;
+        gap: 20px;
+    }
+
+    .cart-link {
+        text-decoration: none;
+        padding: 10px 16px;
+        border-radius: 8px;
+        background: #212529;
+        color: white;
+        white-space: nowrap;
+    }
+
+    .filters {
+        background: white;
+        padding: 20px;
+        border-radius: 12px;
+        box-shadow: 0 3px 12px rgba(0,0,0,0.10);
+        margin-bottom: 25px;
+    }
+
+    .filter-grid {
+        display: grid;
+        grid-template-columns: 2fr 1fr 1fr 1fr 1fr 1fr;
+        gap: 12px;
+        align-items: end;
+    }
+
+    .filter-box label {
+        display: block;
+        font-weight: bold;
+        margin-bottom: 6px;
+        font-size: 14px;
+    }
+
+    .filter-box input,
+    .filter-box select {
+        width: 100%;
+        padding: 10px;
+        border: 1px solid #ccc;
+        border-radius: 8px;
+        box-sizing: border-box;
+    }
+
+    .clear-btn {
+        width: 100%;
+        padding: 10px;
+        border: none;
+        border-radius: 8px;
+        background: #dc3545;
+        color: white;
+        cursor: pointer;
+        font-size: 14px;
+    }
+
+    .clear-btn:hover {
+        opacity: 0.9;
+    }
+
+    .result-count {
+        margin: 15px 0;
+        color: #555;
+        font-weight: 500;
+    }
+
+    .products-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+        gap: 20px;
+    }
+
+    .product-card {
+        background: white;
+        border-radius: 12px;
+        padding: 20px;
+        box-shadow: 0 3px 12px rgba(0,0,0,0.10);
+        transition: transform 0.2s;
+    }
+
+    .product-card:hover {
+        transform: translateY(-3px);
+    }
+
+    .product-card h3 {
+        margin-bottom: 8px;
+    }
+
+    .brand {
+        color: #666;
+        font-size: 14px;
+    }
+
+    .description {
+        color: #555;
+        min-height: 40px;
+    }
+
+    .price {
+        font-size: 20px;
+        font-weight: bold;
+        margin: 12px 0;
+    }
+
+    .old-price {
+        text-decoration: line-through;
+        color: #888;
+        font-size: 14px;
+        margin-right: 8px;
+    }
+
+    .discount {
+        color: green;
+        font-size: 14px;
+        margin-left: 5px;
+    }
+
+    .add-cart-btn {
+        display: inline-block;
+        width: 100%;
+        padding: 10px;
+        border: none;
+        border-radius: 8px;
+        background: #198754;
+        color: white;
+        cursor: pointer;
+        font-size: 15px;
+    }
+
+    .add-cart-btn:hover {
+        opacity: 0.9;
+    }
+
+    .empty {
+        text-align: center;
+        padding: 40px;
+        background: white;
+        border-radius: 12px;
+    }
+
+    @media (max-width: 900px) {
+        .filter-grid {
+            grid-template-columns: repeat(3, 1fr);
+        }
+    }
+
+    @media (max-width: 600px) {
+        .top-bar {
+            flex-direction: column;
+            align-items: stretch;
+        }
+
+        .filter-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+
+
+<style>
+.db-home-btn{position:fixed;right:22px;bottom:22px;z-index:9999;background:#1f7a4d;color:#fff!important;text-decoration:none;padding:11px 17px;border-radius:10px;font-weight:700;font-family:Arial,sans-serif;box-shadow:0 5px 16px rgba(0,0,0,.18);transition:.2s}.db-home-btn:hover{transform:translateY(-2px);background:#17613d}.db-home-btn:active{transform:scale(.98)}@media(max-width:600px){.db-home-btn{right:12px;bottom:12px;padding:9px 13px;font-size:14px}}
+</style>
+</head>
+
+<body>
+
+<div class="products-container">
+
+<div class="top-bar">
+    <div>
+        <h1>Daily Basket Products</h1>
+        <p>Choose your groceries and add them to your cart.</p>
+    </div>
+
+    <a href="{{ url_for('cart') }}" class="cart-link">
+        🛒 View Cart
+    </a>
+    <a href="{{ url_for('wishlist') }}" class="cart-link">
+        ❤️ Wishlist
+    </a>
+    <a href="{{ url_for('home') }}" class="cart-link">
+        🏠 Home
+    </a>
+    <a href="{{ url_for('customer_dashboard') }}" class="cart-link">
+        👤 Dashboard
+    </a>
+
+    <a href="{{ url_for('logout') }}" class="cart-link">
+        🚪 Logout
+    </a>
+</div>
+
+
+<!-- FILTER SECTION -->
+
+<div class="filters">
+
+    <div class="filter-grid">
+
+        <div class="filter-box">
+            <label>🔍 Search</label>
+            <input type="text"
+                   id="searchInput"
+                   placeholder="Search products..."
+                   onkeyup="filterProducts()">
+        </div>
+
+        <div class="filter-box">
+            <label>📂 Category</label>
+            <select id="categoryFilter" onchange="filterProducts()">
+                <option value="">All Categories</option>
+            </select>
+        </div>
+
+        <div class="filter-box">
+            <label>🏷️ Brand</label>
+            <select id="brandFilter" onchange="filterProducts()">
+                <option value="">All Brands</option>
+            </select>
+        </div>
+
+        <div class="filter-box">
+            <label>💰 Min Price</label>
+            <input type="number"
+                   id="minPrice"
+                   placeholder="₹ Min"
+                   oninput="filterProducts()">
+        </div>
+
+        <div class="filter-box">
+            <label>💰 Max Price</label>
+            <input type="number"
+                   id="maxPrice"
+                   placeholder="₹ Max"
+                   oninput="filterProducts()">
+        </div>
+
+        <div class="filter-box">
+            <label>↕️ Sort</label>
+            <select id="sortFilter" onchange="sortProducts()">
+                <option value="">Default</option>
+                <option value="low">Price: Low to High</option>
+                <option value="high">Price: High to Low</option>
+                <option value="name">Name: A to Z</option>
+                <option value="nameDesc">Name: Z to A</option>
+            </select>
+        </div>
+
+    </div>
+
+    <br>
+
+    <button class="clear-btn" onclick="clearFilters()">
+        🧹 Clear All Filters
+    </button>
+
+</div>
+
+
+<div class="result-count">
+    Showing <span id="resultCount">0</span> products
+</div>
+
+
+{% if products %}
+
+<div class="products-grid" id="productsGrid">
+
+    {% for product in products %}
+
+    <div class="product-card"
+         data-name="{{ product.product_name|lower }}"
+         data-brand="{{ (product.brand or '')|lower }}"
+         data-category="{{ (product.category_name or '')|lower }}"
+         data-price="{{ product.price }}">
+
+        <h3>{{ product.product_name }}</h3>
+
+        {% if product.brand %}
+            <div class="brand">
+                {{ product.brand }}
+            </div>
+        {% endif %}
+
+        {% if product.description %}
+            <p class="description">
+                {{ product.description }}
+            </p>
+        {% endif %}
+
+        <p>
+            <strong>Unit:</strong>
+            {{ product.unit }}
+        </p>
+
+        <div class="price">
+
+            {% if product.discount_percent and product.discount_percent > 0 %}
+
+                <span class="old-price">
+                    ₹{{ "%.2f"|format(product.price) }}
+                </span>
+
+                ₹{{
+                    "%.2f"|format(
+                        product.price -
+                        (product.price * product.discount_percent / 100)
+                    )
+                }}
+
+                <span class="discount">
+                    {{ product.discount_percent }}% OFF
+                </span>
+
+            {% else %}
+
+                ₹{{ "%.2f"|format(product.price) }}
+
+            {% endif %}
+
+        </div>
+
+        <form method="POST"
+              action="{{ url_for('add_to_cart', product_id=product.product_id) }}">
+
+            <input type="hidden"
+                   name="quantity"
+                   value="{{ product.min_order_qty or 1 }}">
+
+            <button type="submit" class="add-cart-btn">
+                🛒 Add to Cart
+            </button>
+
+        </form>
+        <a href="{{ url_for('add_wishlist', product_id=product.product_id) }}"
+           class="add-cart-btn"
+           style="display:block; text-align:center; text-decoration:none; margin-top:10px; box-sizing:border-box;">
+            ❤️ Add to Wishlist
+        </a>
+
+    </div>
+
+    {% endfor %}
+
+</div>
+
+{% else %}
+
+    <div class="empty">
+        <h2>No products available</h2>
+        <p>Please check back later.</p>
+    </div>
+    {% endif %}
+
+</div>
+
+<script>
+
+function getCards() {
+    return Array.from(document.querySelectorAll(".product-card"));
+}
+
+
+/* SEARCH KE ACCORDING RELEVANT CATEGORY + BRAND */
+function updateFilterOptions() {
+
+    const search = document
+        .getElementById("searchInput")
+        .value
+        .toLowerCase()
+        .trim();
+
+    const categoryFilter =
+        document.getElementById("categoryFilter");
+
+    const brandFilter =
+        document.getElementById("brandFilter");
+
+    const cards = getCards();
+
+    const categories = new Set();
+    const brands = new Set();
+
+
+    /* Sirf search se matching products */
+    cards.forEach(card => {
+
+        const name = (card.dataset.name || "").toLowerCase();
+        const brand = (card.dataset.brand || "").toLowerCase();
+        const category = (card.dataset.category || "").toLowerCase();
+
+        /*
+         Search product name, brand ya category
+         mein match karega
+        */
+        const matchesSearch =
+            search === "" ||
+            name.includes(search) ||
+            brand.includes(search) ||
+            category.includes(search);
+
+        if (matchesSearch) {
+
+            if (category) {
+                categories.add(category);
+            }
+
+            if (brand) {
+                brands.add(brand);
+            }
+        }
+    });
+
+
+    /* CATEGORY DROPDOWN */
+    categoryFilter.innerHTML =
+        '<option value="">All Categories</option>';
+
+    [...categories]
+        .sort()
+        .forEach(category => {
+
+            const option =
+                document.createElement("option");
+
+            option.value = category;
+
+            option.textContent =
+                category.charAt(0).toUpperCase() +
+                category.slice(1);
+
+            categoryFilter.appendChild(option);
+        });
+
+
+    /* BRAND DROPDOWN */
+    brandFilter.innerHTML =
+        '<option value="">All Brands</option>';
+
+    [...brands]
+        .sort()
+        .forEach(brand => {
+
+            const option =
+                document.createElement("option");
+
+            option.value = brand;
+
+            option.textContent =
+                brand.charAt(0).toUpperCase() +
+                brand.slice(1);
+
+            brandFilter.appendChild(option);
+        });
+}
+
+
+/* MAIN FILTER */
+function filterProducts() {
+
+    const search =
+        document
+        .getElementById("searchInput")
+        .value
+        .toLowerCase()
+        .trim();
+
+    const selectedBrand =
+        document
+        .getElementById("brandFilter")
+        .value
+        .toLowerCase();
+
+    const selectedCategory =
+        document
+        .getElementById("categoryFilter")
+        .value
+        .toLowerCase();
+
+    const minPrice =
+        parseFloat(
+            document.getElementById("minPrice").value
+        ) || 0;
+
+    const maxInput =
+        document.getElementById("maxPrice").value;
+
+    const maxPrice =
+        maxInput === ""
+            ? Infinity
+            : parseFloat(maxInput);
+
+    let count = 0;
+
+
+    getCards().forEach(card => {
+
+        const name =
+            (card.dataset.name || "").toLowerCase();
+
+        const brand =
+            (card.dataset.brand || "").toLowerCase();
+
+        const category =
+            (card.dataset.category || "").toLowerCase();
+
+        const price =
+            parseFloat(card.dataset.price);
+
+
+        const searchMatch =
+            search === "" ||
+            name.includes(search) ||
+            brand.includes(search) ||
+            category.includes(search);
+
+        const brandMatch =
+            selectedBrand === "" ||
+            brand === selectedBrand;
+
+        const categoryMatch =
+            selectedCategory === "" ||
+            category === selectedCategory;
+
+        const priceMatch =
+            price >= minPrice &&
+            price <= maxPrice;
+
+
+        const finalMatch =
+            searchMatch &&
+            brandMatch &&
+            categoryMatch &&
+            priceMatch;
+
+
+        card.style.display =
+            finalMatch ? "" : "none";
+
+
+        if (finalMatch) {
+            count++;
+        }
+
+    });
+
+
+    document.getElementById("resultCount").textContent =
+        count;
+
+
+    /*
+      Search ke baad relevant
+      Category + Brand dikhana
+    */
+    updateFilterOptions();
+}
+
+
+/* SORT */
+function sortProducts() {
+
+    const sort =
+        document.getElementById("sortFilter").value;
+
+    const grid =
+        document.getElementById("productsGrid");
+
+    const cards = getCards();
+
+
+    cards.sort((a, b) => {
+
+        if (sort === "low") {
+            return parseFloat(a.dataset.price) -
+                   parseFloat(b.dataset.price);
+        }
+
+        if (sort === "high") {
+            return parseFloat(b.dataset.price) -
+                   parseFloat(a.dataset.price);
+        }
+
+        if (sort === "name") {
+            return a.dataset.name.localeCompare(
+                b.dataset.name
+            );
+        }
+
+        if (sort === "nameDesc") {
+            return b.dataset.name.localeCompare(
+                a.dataset.name
+            );
+        }
+
+        return 0;
+    });
+
+
+    cards.forEach(card => {
+        grid.appendChild(card);
+    });
+
+
+    filterProducts();
+}
+
+
+/* CLEAR ALL */
+function clearFilters() {
+
+    document.getElementById("searchInput").value = "";
+    document.getElementById("categoryFilter").value = "";
+    document.getElementById("brandFilter").value = "";
+    document.getElementById("minPrice").value = "";
+    document.getElementById("maxPrice").value = "";
+    document.getElementById("sortFilter").value = "";
+
+
+    getCards().forEach(card => {
+        card.style.display = "";
+    });
+
+
+    updateFilterOptions();
+
+
+    document.getElementById("resultCount").textContent =
+        getCards().length;
+}
+
+
+/* PAGE LOAD */
+document.addEventListener(
+    "DOMContentLoaded",
+    function() {
+
+        updateFilterOptions();
+
+        filterProducts();
+
+    }
+);
+
+</script>
+
+
+<a href="{{ url_for('home') }}" class="db-home-btn">🏠 Home</a>
+</body>
+</html>

@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Inventory Alerts - Daily Basket</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f5f7fa;
+        }
+
+        .navbar {
+            background: #198754;
+            color: white;
+            padding: 18px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .navbar h2 {
+            margin: 0;
+        }
+
+        .navbar a {
+            color: white;
+            text-decoration: none;
+            margin-left: 20px;
+            font-weight: bold;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 35px auto;
+            padding: 0 20px;
+        }
+
+        .header,
+        .section {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+        }
+
+        .header h1 {
+            margin-top: 0;
+        }
+
+        .section h2 {
+            margin-top: 0;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            padding: 13px;
+            text-align: left;
+            border-bottom: 1px solid #ddd;
+        }
+
+        th {
+            background: #f1f3f5;
+        }
+
+        .low {
+            color: #dc3545;
+            font-weight: bold;
+        }
+
+        .expired {
+            color: #dc3545;
+            font-weight: bold;
+        }
+
+        .soon {
+            color: #fd7e14;
+            font-weight: bold;
+        }
+
+        .empty {
+            padding: 15px;
+            color: #198754;
+            font-weight: bold;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 10px;
+            color: #198754;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+    </style>
+
+
+<style>
+.db-home-btn{position:fixed;right:22px;bottom:22px;z-index:9999;background:#1f7a4d;color:#fff!important;text-decoration:none;padding:11px 17px;border-radius:10px;font-weight:700;font-family:Arial,sans-serif;box-shadow:0 5px 16px rgba(0,0,0,.18);transition:.2s}.db-home-btn:hover{transform:translateY(-2px);background:#17613d}.db-home-btn:active{transform:scale(.98)}@media(max-width:600px){.db-home-btn{right:12px;bottom:12px;padding:9px 13px;font-size:14px}}
+</style>
+</head>
+
+<body>
+
+<div class="navbar">
+
+    <h2>🛒 Daily Basket Admin</h2>
+
+    <div>
+
+        <a href="{{ url_for('admin_dashboard') }}">
+            Dashboard
+        </a>
+
+        <a href="{{ url_for('admin_inventory') }}">
+            Inventory
+        </a>
+
+        <a href="{{ url_for('logout') }}">
+            Logout
+        </a>
+
+    </div>
+
+</div>
+
+
+<div class="container">
+
+    <div class="header">
+
+        <h1>📦 Inventory Intelligence</h1>
+
+        <p>
+            Monitor low-stock products, expired batches
+            and products approaching expiry.
+        </p>
+
+    </div>
+
+
+    <!-- LOW STOCK -->
+
+    <div class="section">
+
+        <h2>🔴 Low Stock Products</h2>
+
+        {% if low_stock %}
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <tr>
+                    <th>Product</th>
+                    <th>Brand</th>
+                    <th>Batch</th>
+                    <th>Current Stock</th>
+                    <th>Minimum Stock</th>
+                </tr>
+
+                {% for item in low_stock %}
+
+                <tr>
+
+                    <td>{{ item.product_name }}</td>
+
+                    <td>{{ item.brand }}</td>
+
+                    <td>{{ item.batch_number }}</td>
+
+                    <td class="low">
+                        {{ item.quantity }}
+                    </td>
+
+                    <td>
+                        {{ item.minimum_stock }}
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </table>
+
+        </div>
+
+        {% else %}
+
+        <div class="empty">
+            ✅ No low-stock products.
+        </div>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- EXPIRED -->
+
+    <div class="section">
+
+        <h2>⚠️ Expired Products</h2>
+
+        {% if expired_products %}
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <tr>
+                    <th>Product</th>
+                    <th>Brand</th>
+                    <th>Batch</th>
+                    <th>Quantity</th>
+                    <th>Expiry Date</th>
+                    <th>Days Expired</th>
+                </tr>
+
+                {% for item in expired_products %}
+
+                <tr>
+
+                    <td>{{ item.product_name }}</td>
+
+                    <td>{{ item.brand }}</td>
+
+                    <td>{{ item.batch_number }}</td>
+
+                    <td>{{ item.quantity }}</td>
+
+                    <td class="expired">
+                        {{ item.expiry_date }}
+                    </td>
+
+                    <td class="expired">
+                        {{ item.days_expired }}
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </table>
+
+        </div>
+
+        {% else %}
+
+        <div class="empty">
+            ✅ No expired products.
+        </div>
+
+        {% endif %}
+
+    </div>
+
+
+    <!-- EXPIRING SOON -->
+
+    <div class="section">
+
+        <h2>🟠 Expiring Within 30 Days</h2>
+
+        {% if expiring_soon %}
+
+        <div class="table-wrapper">
+
+            <table>
+
+                <tr>
+                    <th>Product</th>
+                    <th>Brand</th>
+                    <th>Batch</th>
+                    <th>Quantity</th>
+                    <th>Expiry Date</th>
+                    <th>Days Remaining</th>
+                </tr>
+
+                {% for item in expiring_soon %}
+
+                <tr>
+
+                    <td>{{ item.product_name }}</td>
+
+                    <td>{{ item.brand }}</td>
+
+                    <td>{{ item.batch_number }}</td>
+
+                    <td>{{ item.quantity }}</td>
+
+                    <td class="soon">
+                        {{ item.expiry_date }}
+                    </td>
+
+                    <td class="soon">
+                        {{ item.days_to_expiry }}
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+            </table>
+
+        </div>
+
+        {% else %}
+
+        <div class="empty">
+            ✅ No products expiring within 30 days.
+        </div>
+
+        {% endif %}
+
+    </div>
+
+
+    <a
+        href="{{ url_for('admin_dashboard') }}"
+        class="back"
+    >
+        ← Back to Admin Dashboard
+    </a>
+
+</div>
+
+
+<a href="{{ url_for('home') }}" class="db-home-btn">🏠 Home</a>
+</body>
+
+</html>

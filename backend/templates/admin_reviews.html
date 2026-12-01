@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Review Management</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            margin: 30px;
+            background: #f5f5f5;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        th, td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: center;
+        }
+
+        th {
+            background: #222;
+            color: white;
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        .delete {
+            color: red;
+        }
+    </style>
+
+<style>
+.db-home-btn{position:fixed;right:22px;bottom:22px;z-index:9999;background:#1f7a4d;color:#fff!important;text-decoration:none;padding:11px 17px;border-radius:10px;font-weight:700;font-family:Arial,sans-serif;box-shadow:0 5px 16px rgba(0,0,0,.18);transition:.2s}.db-home-btn:hover{transform:translateY(-2px);background:#17613d}.db-home-btn:active{transform:scale(.98)}@media(max-width:600px){.db-home-btn{right:12px;bottom:12px;padding:9px 13px;font-size:14px}}
+</style>
+</head>
+
+<body>
+
+<h1>⭐ Review Management</h1>
+
+<a href="{{ url_for('admin_dashboard') }}">
+    ← Admin Dashboard
+</a>
+
+<br><br>
+
+<table>
+
+    <tr>
+        <th>Review ID</th>
+        <th>Product</th>
+        <th>Customer</th>
+        <th>Email</th>
+        <th>Rating</th>
+        <th>Review</th>
+        <th>Date</th>
+        <th>Action</th>
+    </tr>
+
+    {% for review in reviews %}
+
+    <tr>
+
+        <td>{{ review.review_id }}</td>
+
+        <td>
+            {{ review.product_name }}
+        </td>
+
+        <td>
+            {{ review.full_name }}
+        </td>
+
+        <td>
+            {{ review.email }}
+        </td>
+
+        <td>
+            {{ review.rating }} / 5
+        </td>
+
+        <td>
+            {{ review.review_text }}
+        </td>
+
+        <td>
+            {{ review.review_date }}
+        </td>
+
+        <td>
+            <a class="delete"
+               href="{{ url_for('delete_review', review_id=review.review_id) }}">
+                Delete
+            </a>
+        </td>
+
+    </tr>
+
+    {% else %}
+
+    <tr>
+        <td colspan="8">
+            No reviews found.
+        </td>
+    </tr>
+
+    {% endfor %}
+
+</table>
+
+
+<a href="{{ url_for('home') }}" class="db-home-btn">🏠 Home</a>
+</body>
+</html>

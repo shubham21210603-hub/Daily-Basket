@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+    <title>My Orders - Daily Basket</title>
+
+    <style>
+
+        body {
+            margin: 0;
+            font-family: Arial;
+            background: #f5f7fa;
+        }
+
+        .navbar {
+            background: #198754;
+            color: white;
+            padding: 18px 30px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .navbar a {
+            color: white;
+            text-decoration: none;
+            margin-left: 20px;
+            font-weight: bold;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 30px auto;
+            padding: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-radius: 15px;
+            box-shadow: 0 3px 12px rgba(0,0,0,.08);
+        }
+
+        .order-header {
+            display: flex;
+            justify-content: space-between;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 15px;
+        }
+
+        .status {
+            color: #198754;
+            font-weight: bold;
+        }
+
+        .details-btn {
+            display: inline-block;
+            margin-top: 15px;
+            background: #198754;
+            color: white;
+            padding: 10px 18px;
+            text-decoration: none;
+            border-radius: 7px;
+        }
+
+    </style>
+
+
+<style>
+.db-home-btn{position:fixed;right:22px;bottom:22px;z-index:9999;background:#1f7a4d;color:#fff!important;text-decoration:none;padding:11px 17px;border-radius:10px;font-weight:700;font-family:Arial,sans-serif;box-shadow:0 5px 16px rgba(0,0,0,.18);transition:.2s}.db-home-btn:hover{transform:translateY(-2px);background:#17613d}.db-home-btn:active{transform:scale(.98)}@media(max-width:600px){.db-home-btn{right:12px;bottom:12px;padding:9px 13px;font-size:14px}}
+</style>
+</head>
+
+<body>
+
+<div class="navbar">
+
+    <h2>🛒 Daily Basket</h2>
+
+    <div>
+        <a href="{{ url_for('customer_dashboard') }}">Dashboard</a>
+        <a href="{{ url_for('home') }}">Shop</a>
+        <a href="{{ url_for('logout') }}">Logout</a>
+    </div>
+
+</div>
+
+
+<div class="container">
+
+    <div class="card">
+
+        <h1>📦 My Orders</h1>
+
+        <p>View all your previous grocery orders.</p>
+
+    </div>
+
+
+    {% if orders %}
+
+        {% for order in orders %}
+
+        <div class="card">
+
+            <div class="order-header">
+
+                <div>
+                    <h2>Order #{{ order.order_id }}</h2>
+                    <p>{{ order.order_date }}</p>
+                </div>
+
+                <div class="status">
+                    {{ order.order_status }}
+                </div>
+
+            </div>
+
+            <h3>
+                Total Amount: ₹{{ order.total_amount }}
+            </h3>
+
+            <a
+                class="details-btn"
+                href="{{ url_for('my_order_details', order_id=order.order_id) }}"
+            >
+                View Details
+            </a>
+
+        </div>
+
+        {% endfor %}
+
+    {% else %}
+
+        <div class="card">
+
+            <h2>📦 No Orders Yet</h2>
+
+            <p>Start shopping to place your first order.</p>
+
+            <a
+                class="details-btn"
+                href="{{ url_for('home') }}"
+            >
+                Start Shopping
+            </a>
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+
+<a href="{{ url_for('home') }}" class="db-home-btn">🏠 Home</a>
+</body>
+</html>

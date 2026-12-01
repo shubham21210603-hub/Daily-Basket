@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Monthly Budget - Daily Basket</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: #f5f7fa;
+        }
+
+        .navbar {
+            background: #198754;
+            color: white;
+            padding: 18px 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .navbar h2 {
+            margin: 0;
+        }
+
+        .navbar a {
+            color: white;
+            text-decoration: none;
+            margin-left: 20px;
+            font-weight: bold;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 35px auto;
+            padding: 0 20px;
+        }
+
+        .header {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 25px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+        }
+
+        .header h1 {
+            margin-top: 0;
+        }
+
+        .budget-cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+        }
+
+        .card h3 {
+            color: #666;
+            margin-top: 0;
+        }
+
+        .amount {
+            font-size: 28px;
+            font-weight: bold;
+            color: #198754;
+        }
+
+        .remaining {
+            color: #198754;
+        }
+
+        .warning {
+            color: #dc3545;
+        }
+
+        .form-section {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+            margin-bottom: 25px;
+        }
+
+        .form-section h2 {
+            margin-top: 0;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            font-size: 16px;
+            margin-bottom: 15px;
+        }
+
+        button {
+            background: #198754;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background: #146c43;
+        }
+
+        .progress-section {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 3px 12px rgba(0,0,0,0.08);
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 25px;
+            background: #e9ecef;
+            border-radius: 20px;
+            overflow: hidden;
+            margin-top: 15px;
+        }
+
+        .progress {
+            height: 100%;
+            background: #198754;
+            width: {{ percentage if percentage <= 100 else 100 }}%;
+        }
+
+        .danger-progress {
+            background: #dc3545;
+        }
+
+        .back {
+            display: inline-block;
+            margin-top: 20px;
+            text-decoration: none;
+            color: #198754;
+            font-weight: bold;
+        }
+
+        @media (max-width: 700px) {
+
+            .budget-cards {
+                grid-template-columns: 1fr;
+            }
+
+            .navbar {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+        }
+
+    </style>
+
+
+<style>
+.db-home-btn{position:fixed;right:22px;bottom:22px;z-index:9999;background:#1f7a4d;color:#fff!important;text-decoration:none;padding:11px 17px;border-radius:10px;font-weight:700;font-family:Arial,sans-serif;box-shadow:0 5px 16px rgba(0,0,0,.18);transition:.2s}.db-home-btn:hover{transform:translateY(-2px);background:#17613d}.db-home-btn:active{transform:scale(.98)}@media(max-width:600px){.db-home-btn{right:12px;bottom:12px;padding:9px 13px;font-size:14px}}
+</style>
+</head>
+
+<body>
+
+
+<!-- =========================
+     NAVBAR
+========================= -->
+
+<div class="navbar">
+
+    <h2>🛒 Daily Basket</h2>
+
+    <div>
+
+        <a href="{{ url_for('home') }}">
+            Home
+        </a>
+
+        <a href="{{ url_for('customer_dashboard') }}">
+            Dashboard
+        </a>
+
+        <a href="{{ url_for('logout') }}">
+            Logout
+        </a>
+
+    </div>
+
+</div>
+
+
+<div class="container">
+
+
+    <!-- =========================
+         HEADER
+    ========================= -->
+
+    <div class="header">
+
+        <h1>
+            💰 Monthly Grocery Budget
+        </h1>
+
+        <p>
+            Set your monthly grocery budget and track your spending.
+        </p>
+
+    </div>
+
+
+    <!-- =========================
+         BUDGET CARDS
+    ========================= -->
+
+    <div class="budget-cards">
+
+
+        <div class="card">
+
+            <h3>
+                💰 Budget
+            </h3>
+
+            <div class="amount">
+                ₹{{ budget_amount }}
+            </div>
+
+        </div>
+
+
+        <div class="card">
+
+            <h3>
+                🛒 Spent
+            </h3>
+
+            <div class="amount">
+                ₹{{ spent }}
+            </div>
+
+        </div>
+
+
+        <div class="card">
+
+            <h3>
+                💵 Remaining
+            </h3>
+
+            <div class="amount
+                {% if remaining < 0 %}
+                    warning
+                {% else %}
+                    remaining
+                {% endif %}
+            ">
+                ₹{{ "%.2f"|format(remaining) }}
+            </div>
+
+        </div>
+
+
+    </div>
+
+
+    <!-- =========================
+         SET BUDGET
+    ========================= -->
+
+    <div class="form-section">
+
+        <h2>
+            Set / Update Monthly Budget
+        </h2>
+
+        <form method="POST">
+
+            <label>
+                Monthly Budget Amount (₹)
+            </label>
+
+            <input
+                type="number"
+                name="budget_amount"
+                min="1"
+                step="0.01"
+                placeholder="Example: 5000"
+                required
+            >
+
+            <button type="submit">
+                💾 Save Budget
+            </button>
+
+        </form>
+
+    </div>
+
+
+    <!-- =========================
+         PROGRESS
+    ========================= -->
+
+    <div class="progress-section">
+
+        <h2>
+            📊 Budget Usage
+        </h2>
+
+        <p>
+
+            You have used
+
+            <strong>
+                {{ "%.1f"|format(percentage) }}%
+            </strong>
+
+            of your monthly budget.
+
+        </p>
+
+
+        <div class="progress-bar">
+
+            <div
+                class="progress
+                {% if percentage > 100 %}
+                    danger-progress
+                {% endif %}
+                "
+            ></div>
+
+        </div>
+
+
+        {% if remaining < 0 %}
+
+            <p class="warning">
+                ⚠️ You have exceeded your monthly grocery budget.
+            </p>
+
+        {% elif percentage >= 80 %}
+
+            <p class="warning">
+                ⚠️ You have used more than 80% of your budget.
+            </p>
+
+        {% else %}
+
+            <p class="remaining">
+                ✅ Your grocery spending is within the budget.
+            </p>
+
+        {% endif %}
+
+
+        <a
+            href="{{ url_for('customer_dashboard') }}"
+            class="back"
+        >
+            ← Back to Dashboard
+        </a>
+
+    </div>
+
+
+</div>
+
+
+<a href="{{ url_for('home') }}" class="db-home-btn">🏠 Home</a>
+</body>
+
+</html>

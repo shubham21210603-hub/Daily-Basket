@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>Order Management - Daily Basket</title>
+
+    <style>
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f4f6f8;
+            color: #222;
+        }
+
+        header {
+            background: #1f2937;
+            color: white;
+
+            padding: 20px 40px;
+
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        header h1 {
+            font-size: 25px;
+        }
+
+        header a {
+            color: white;
+            text-decoration: none;
+
+            background: #374151;
+
+            padding: 10px 18px;
+
+            border-radius: 6px;
+        }
+
+        .container {
+            width: 94%;
+            max-width: 1400px;
+
+            margin: 30px auto;
+        }
+
+        .back-link {
+            display: inline-block;
+
+            margin-bottom: 20px;
+
+            color: #2563eb;
+
+            text-decoration: none;
+
+            font-weight: bold;
+        }
+
+        .card {
+            background: white;
+
+            padding: 25px;
+
+            border-radius: 12px;
+
+            box-shadow:
+                0 3px 12px rgba(0,0,0,0.08);
+        }
+
+        .card h2 {
+            margin-bottom: 20px;
+        }
+
+        .table-container {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+
+            border-collapse: collapse;
+
+            min-width: 1100px;
+        }
+
+        th,
+        td {
+            padding: 13px;
+
+            border-bottom:
+                1px solid #e5e7eb;
+
+            text-align: left;
+        }
+
+        th {
+            background: #f3f4f6;
+            color: #374151;
+        }
+
+        tr:hover {
+            background: #f9fafb;
+        }
+
+        .status {
+            padding: 6px 10px;
+
+            border-radius: 20px;
+
+            font-size: 12px;
+
+            font-weight: bold;
+
+            display: inline-block;
+        }
+
+        .placed {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        .confirmed {
+            background: #e0e7ff;
+            color: #3730a3;
+        }
+
+        .packed {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .delivery {
+            background: #fce7f3;
+            color: #9d174d;
+        }
+
+        .delivered {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .cancelled {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .payment-paid {
+            color: #15803d;
+            font-weight: bold;
+        }
+
+        .payment-pending {
+            color: #b45309;
+            font-weight: bold;
+        }
+
+        .btn {
+            padding: 8px 12px;
+
+            border-radius: 6px;
+
+            text-decoration: none;
+
+            border: none;
+
+            cursor: pointer;
+
+            font-weight: bold;
+        }
+
+        .btn-view {
+            background: #2563eb;
+            color: white;
+        }
+
+        .btn-view:hover {
+            background: #1d4ed8;
+        }
+
+        .status-form {
+            display: flex;
+            gap: 6px;
+        }
+
+        .status-form select {
+            padding: 8px;
+
+            border:
+                1px solid #d1d5db;
+
+            border-radius: 5px;
+        }
+
+        .btn-update {
+            background: #16a34a;
+            color: white;
+        }
+
+        .btn-update:hover {
+            background: #15803d;
+        }
+
+    </style>
+
+
+<style>
+.db-home-btn{position:fixed;right:22px;bottom:22px;z-index:9999;background:#1f7a4d;color:#fff!important;text-decoration:none;padding:11px 17px;border-radius:10px;font-weight:700;font-family:Arial,sans-serif;box-shadow:0 5px 16px rgba(0,0,0,.18);transition:.2s}.db-home-btn:hover{transform:translateY(-2px);background:#17613d}.db-home-btn:active{transform:scale(.98)}@media(max-width:600px){.db-home-btn{right:12px;bottom:12px;padding:9px 13px;font-size:14px}}
+</style>
+</head>
+
+
+<body>
+
+
+<header>
+
+    <h1>
+        Daily Basket - Order Management
+    </h1>
+
+    <a href="{{ url_for('admin_dashboard') }}">
+        Admin Dashboard
+    </a>
+
+</header>
+
+
+<div class="container">
+
+
+    <a
+        href="{{ url_for('admin_dashboard') }}"
+        class="back-link"
+    >
+        ← Back to Admin Dashboard
+    </a>
+
+
+    <div class="card">
+
+        <h2>
+            All Orders
+        </h2>
+
+
+        <div class="table-container">
+
+            <table>
+
+                <thead>
+
+                    <tr>
+
+                        <th>Order ID</th>
+
+                        <th>Customer</th>
+
+                        <th>Email</th>
+
+                        <th>Phone</th>
+
+                        <th>Amount</th>
+
+                        <th>Payment</th>
+
+                        <th>Order Status</th>
+
+                        <th>Order Date</th>
+
+                        <th>Action</th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+
+                {% for order in orders %}
+
+                    <tr>
+
+                        <td>
+                            <strong>
+                                #{{ order.order_id }}
+                            </strong>
+                        </td>
+
+
+                        <td>
+                            {{ order.full_name }}
+                        </td>
+
+
+                        <td>
+                            {{ order.email }}
+                        </td>
+
+
+                        <td>
+                            {{ order.phone }}
+                        </td>
+
+
+                        <td>
+                            ₹{{ order.total_amount }}
+                        </td>
+
+
+                        <td>
+
+                            {% if order.payment_status == "PAID" %}
+
+                                <span class="payment-paid">
+                                    PAID
+                                </span>
+
+                            {% else %}
+
+                                <span class="payment-pending">
+                                    {{ order.payment_status or "PENDING" }}
+                                </span>
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <td>
+
+                            {% if order.order_status == "PLACED" %}
+
+                                <span class="status placed">
+                                    PLACED
+                                </span>
+
+                            {% elif order.order_status == "CONFIRMED" %}
+
+                                <span class="status confirmed">
+                                    CONFIRMED
+                                </span>
+
+                            {% elif order.order_status == "PACKED" %}
+
+                                <span class="status packed">
+                                    PACKED
+                                </span>
+
+                            {% elif order.order_status == "OUT_FOR_DELIVERY" %}
+
+                                <span class="status delivery">
+                                    OUT FOR DELIVERY
+                                </span>
+
+                            {% elif order.order_status == "DELIVERED" %}
+
+                                <span class="status delivered">
+                                    DELIVERED
+                                </span>
+
+                            {% elif order.order_status == "CANCELLED" %}
+
+                                <span class="status cancelled">
+                                    CANCELLED
+                                </span>
+
+                            {% else %}
+
+                                {{ order.order_status }}
+
+                            {% endif %}
+
+                        </td>
+
+
+                        <td>
+                            {{ order.order_date }}
+                        </td>
+
+
+                        <td>
+
+                            <a
+                                href="{{
+                                    url_for(
+                                        'admin_order_details',
+                                        order_id=order.order_id
+                                    )
+                                }}"
+                                class="btn btn-view"
+                            >
+                                View
+                            </a>
+
+
+                            <br><br>
+
+
+                            <form
+                                method="POST"
+                                action="{{
+                                    url_for(
+                                        'update_order',
+                                        order_id=order.order_id
+                                    )
+                                }}"
+                                class="status-form"
+                            >
+
+                                <select name="order_status">
+
+                                    <option value="PLACED">
+                                        Placed
+                                    </option>
+
+                                    <option value="CONFIRMED">
+                                        Confirmed
+                                    </option>
+
+                                    <option value="PACKED">
+                                        Packed
+                                    </option>
+
+                                    <option value="OUT_FOR_DELIVERY">
+                                        Out for Delivery
+                                    </option>
+
+                                    <option value="DELIVERED">
+                                        Delivered
+                                    </option>
+
+                                    <option value="CANCELLED">
+                                        Cancelled
+                                    </option>
+
+                                </select>
+
+
+                                <button
+                                    type="submit"
+                                    class="btn btn-update"
+                                >
+                                    Update
+                                </button>
+
+                            </form>
+
+                        </td>
+
+                    </tr>
+
+
+                {% else %}
+
+                    <tr>
+
+                        <td
+                            colspan="9"
+                            style="text-align:center;"
+                        >
+                            No orders found.
+                        </td>
+
+                    </tr>
+
+                {% endfor %}
+
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+
+<a href="{{ url_for('home') }}" class="db-home-btn">🏠 Home</a>
+</body>
+
+</html>

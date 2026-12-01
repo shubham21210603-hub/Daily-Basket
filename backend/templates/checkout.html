@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+```
+<title>Checkout - Daily Basket</title>
+
+<link rel="stylesheet"
+      href="{{ url_for('static', filename='css/style.css') }}">
+```
+
+
+<style>
+.db-home-btn{position:fixed;right:22px;bottom:22px;z-index:9999;background:#1f7a4d;color:#fff!important;text-decoration:none;padding:11px 17px;border-radius:10px;font-weight:700;font-family:Arial,sans-serif;box-shadow:0 5px 16px rgba(0,0,0,.18);transition:.2s}.db-home-btn:hover{transform:translateY(-2px);background:#17613d}.db-home-btn:active{transform:scale(.98)}@media(max-width:600px){.db-home-btn{right:12px;bottom:12px;padding:9px 13px;font-size:14px}}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>🛒 Daily Basket</h1>
+    <p>Checkout</p>
+</header>
+
+<main>
+
+<h2>Order Summary</h2>
+
+{% if items %}
+
+    {% for item in items %}
+
+    <div class="product-card">
+
+        <h3>{{ item.product_name }}</h3>
+
+        <p>Price: ₹{{ item.unit_price }}</p>
+
+        <p>Quantity: {{ item.quantity }}</p>
+
+        <strong>
+            Item Total: ₹{{ item.item_total }}
+        </strong>
+
+    </div>
+
+    {% endfor %}
+
+    <br>
+
+    <h2>Subtotal: ₹{{ subtotal }}</h2>
+
+    <p>Delivery Charge: ₹{{ delivery_charge }}</p>
+
+    <h2>Grand Total: ₹{{ total }}</h2>
+
+    <br>
+
+    <a href="/address">
+        <button>Continue to Address</button>
+    </a>
+
+{% else %}
+
+    <h3>Your cart is empty.</h3>
+
+    <br>
+
+    <a href="/">
+        <button>Start Shopping</button>
+    </a>
+
+{% endif %}
+
+</main>
+
+
+<a href="{{ url_for('home') }}" class="db-home-btn">🏠 Home</a>
+</body>
+
+</html>

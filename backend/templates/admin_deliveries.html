@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <title>Delivery Management</title>
+
+    <style>
+        body {
+            font-family: Arial;
+            margin: 30px;
+            background: #f5f5f5;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+        }
+
+        th, td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: center;
+        }
+
+        th {
+            background: #222;
+            color: white;
+        }
+
+        input, select, button {
+            padding: 7px;
+            margin: 3px;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        a {
+            text-decoration: none;
+        }
+    </style>
+
+<style>
+.db-home-btn{position:fixed;right:22px;bottom:22px;z-index:9999;background:#1f7a4d;color:#fff!important;text-decoration:none;padding:11px 17px;border-radius:10px;font-weight:700;font-family:Arial,sans-serif;box-shadow:0 5px 16px rgba(0,0,0,.18);transition:.2s}.db-home-btn:hover{transform:translateY(-2px);background:#17613d}.db-home-btn:active{transform:scale(.98)}@media(max-width:600px){.db-home-btn{right:12px;bottom:12px;padding:9px 13px;font-size:14px}}
+</style>
+</head>
+
+<body>
+
+<h1>🚚 Delivery Management</h1>
+
+<a href="{{ url_for('admin_dashboard') }}">← Admin Dashboard</a>
+
+<br><br>
+
+<table>
+
+    <tr>
+        <th>Delivery ID</th>
+        <th>Order ID</th>
+        <th>Customer</th>
+        <th>Phone</th>
+        <th>Status</th>
+        <th>Tracking Number</th>
+        <th>Expected Date</th>
+        <th>Update</th>
+    </tr>
+
+    {% for d in deliveries %}
+
+    <tr>
+
+        <form method="POST"
+              action="{{ url_for('update_delivery', delivery_id=d.delivery_id) }}">
+
+            <td>{{ d.delivery_id }}</td>
+
+            <td>#{{ d.order_id }}</td>
+
+            <td>{{ d.full_name }}</td>
+
+            <td>{{ d.phone }}</td>
+
+            <td>
+
+                <select name="delivery_status">
+
+                    <option value="NOT_ASSIGNED"
+                        {% if d.delivery_status == "NOT_ASSIGNED" %}selected{% endif %}>
+                        NOT ASSIGNED
+                    </option>
+
+                    <option value="ASSIGNED"
+                        {% if d.delivery_status == "ASSIGNED" %}selected{% endif %}>
+                        ASSIGNED
+                    </option>
+
+                    <option value="PICKED_UP"
+                        {% if d.delivery_status == "PICKED_UP" %}selected{% endif %}>
+                        PICKED UP
+                    </option>
+
+                    <option value="OUT_FOR_DELIVERY"
+                        {% if d.delivery_status == "OUT_FOR_DELIVERY" %}selected{% endif %}>
+                        OUT FOR DELIVERY
+                    </option>
+
+                    <option value="DELIVERED"
+                        {% if d.delivery_status == "DELIVERED" %}selected{% endif %}>
+                        DELIVERED
+                    </option>
+
+                </select>
+
+            </td>
+
+            <td>
+
+                <input
+                    type="text"
+                    name="tracking_number"
+                    value="{{ d.tracking_number or '' }}"
+                    placeholder="Tracking No."
+                >
+
+            </td>
+
+            <td>
+
+                <input
+                    type="date"
+                    name="expected_delivery_date"
+                    value="{{ d.expected_delivery_date or '' }}"
+                >
+
+            </td>
+
+            <td>
+
+                <button type="submit">
+                    Update
+                </button>
+
+            </td>
+
+        </form>
+
+    </tr>
+
+    {% else %}
+
+    <tr>
+
+        <td colspan="8">
+            No deliveries found.
+        </td>
+
+    </tr>
+
+    {% endfor %}
+
+</table>
+
+
+<a href="{{ url_for('home') }}" class="db-home-btn">🏠 Home</a>
+</body>
+
+</html>
